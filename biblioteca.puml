@@ -1,0 +1,106 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam monochrome true
+skinparam shadowing false
+
+title Diagrama de Clases - Sistema de Biblioteca "Leo con Todos"
+
+
+
+abstract class Usuario {
+    - nombre: String
+    - direccion: String
+    - telefono: String
+    - email: String
+    - fechaNacimiento: LocalDate
+    + Usuario(nombre: String, direccion: String, telefono: String, email: String, fechaNacimiento: LocalDate)
+    + getNombre(): String
+    + getEmail(): String
+    + {abstract} puedePrestar(): boolean
+}
+
+class UsuarioInfantil {
+    - {static} final LIMITE_PRESTAMOS: int = 2
+    + UsuarioInfantil(nombre: String, direccion: String, telefono: String, email: String, fechaNacimiento: LocalDate)
+    + puedePrestar(): boolean
+}
+
+class UsuarioAdulto {
+    - {static} final LIMITE_PRESTAMOS: int = 5
+    + UsuarioAdulto(nombre: String, direccion: String, telefono: String, email: String, fechaNacimiento: LocalDate)
+    + puedePrestar(): boolean
+}
+
+abstract class Material {
+    - signatura: String
+    - titulo: String
+    - anioPublicacion: int
+    - disponible: boolean
+    + Material(signatura: String, titulo: String, anioPublicacion: int)
+    + getSignatura(): String
+    + getTitulo(): String
+    + isDisponible(): boolean
+    + setDisponible(disponible: boolean): void
+}
+
+class Libro {
+    - isbn: String
+    - numPaginas: int
+    - editorial: String
+    + Libro(signatura: String, titulo: String, anioPublicacion: int, isbn: String, numPaginas: int, editorial: String)
+}
+
+class Revista {
+    - issn: String
+    - numero: int
+    - mesPublicacion: String
+    + Revista(signatura: String, titulo: String, anioPublicacion: int, issn: String, numero: int, mesPublicacion: String)
+}
+
+class DVD {
+    - duracion: int
+    - genero: String
+    + DVD(signatura: String, titulo: String, anioPublicacion: int, duracion: int, genero: String)
+}
+
+class Prestamo {
+    - fechaPrestamo: LocalDate
+    - fechaDevolucionPrevista: LocalDate
+    - fechaDevolucionReal: LocalDate
+    - renovado: boolean
+    + Prestamo(usuario: Usuario, material: Material)
+    + renovar(): boolean
+    + registrarDevolucion(): void
+}
+
+class Reserva {
+    - fechaReserva: LocalDate
+    - posicionCola: int
+    - estado: String
+    + Reserva(usuario: Usuario, material: Material, posicion: int)
+    + cancelarReserva(): void
+}
+
+class Sancion {
+    - importe: double
+    - pagada: boolean
+    + Sancion(prestamo: Prestamo)
+    + calcularImporte(diasRetraso: int): void
+    + pagar(): void
+}
+
+' Relaciones de Herencia
+Usuario <|-- UsuarioInfantil
+Usuario <|-- UsuarioAdulto
+Material <|-- Libro
+Material <|-- Revista
+Material <|-- DVD
+
+' Relaciones de Asociación y Dependencia
+Prestamo "*" --> "1" Usuario : realiza
+Prestamo "1" --> "1..*" Material : contiene
+Reserva "*" --> "1" Usuario : solicita
+Reserva "*" --> "1" Material : reserva
+Sancion "1" --> "1" Prestamo : penaliza
+
+@endumld
